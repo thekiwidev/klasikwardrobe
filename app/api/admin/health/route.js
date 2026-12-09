@@ -112,7 +112,10 @@ export async function GET(request) {
     )
   );
 
-  const vercelEnv = process.env.VERCEL_ENV || (process.env.VERCEL ? 'production' : 'development');
+  const deployEnv =
+    process.env.VERCEL_ENV ||
+    process.env.CONTEXT ||
+    (process.env.VERCEL || process.env.NETLIFY ? 'production' : 'development');
 
   return NextResponse.json({
     redisConnected,
@@ -122,8 +125,8 @@ export async function GET(request) {
     productsWithLegacyImages: legacyImageProductsCount,
     invalidImageProductsCount: legacyImageProductsCount,
     blobEnvPresent,
-    vercelEnv,
-    VERCEL_ENV: vercelEnv,
+    vercelEnv: deployEnv,
+    VERCEL_ENV: deployEnv,
     analytics,
   });
 }

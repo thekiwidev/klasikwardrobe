@@ -13,6 +13,8 @@ export const metadata = {
 };
 
 export default function RootLayout({ children }) {
+  const isVercel = Boolean(process.env.VERCEL);
+
   return (
     <html lang="en" className="light" data-scroll-behavior="smooth">
       <head>
@@ -33,8 +35,8 @@ export default function RootLayout({ children }) {
           {children}
           <Footer />
         </div>
-        <SpeedInsights />
-        <Analytics />
+        {isVercel && <SpeedInsights />}
+        {isVercel && <Analytics />}
       </body>
     </html>
   );

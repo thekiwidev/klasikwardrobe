@@ -1,9 +1,7 @@
 /** @type {import('next').NextConfig} */
 
-// Refuse startup if ADMIN_SESSION_SECRET is missing
-if (!process.env.ADMIN_SESSION_SECRET || !process.env.ADMIN_SESSION_SECRET.trim()) {
-  throw new Error('FATAL: ADMIN_SESSION_SECRET environment variable is missing. Application refuses to start without it set.');
-}
+// Runtime ADMIN_SESSION_SECRET enforcement lives in instrumentation.js and src/lib/auth.js
+// so next build does not require runtime secrets in CI/Netlify build environments.
 
 const nextConfig = {
   experimental: {

@@ -1,5 +1,13 @@
 # CHANGELOG — kllasikWardrobe-1
 
+## 2026-12-09 — Fix Netlify Build & Dual-Host Vercel/Netlify Compatibility
+
+- **Symptom:** Netlify production builds failed immediately at `next.config.mjs:5` with `Error: FATAL: ADMIN_SESSION_SECRET environment variable is missing. Application refuses to start without it set.` Secondary Netlify runtime issues were also present: image uploads could fall through to local filesystem writes when `BLOB_READ_WRITE_TOKEN` was missing/failing because only `process.env.VERCEL` was checked, Paystack callback URLs ignored Netlify's `URL`/`DEPLOY_PRIME_URL`, `/api/admin/health` reported `development` on Netlify, and Vercel Analytics/SpeedInsights loaded on Netlify.
+- **Cause:** `next.config.mjs` threw during `next build` when `ADMIN_SESSION_SECRET` was absent, forcing runtime secrets into Netlify's build environment. Additionally, `src/instrumentation.js` lived under `src/` while `app/` lives at the repository root, so Next.js did not wire it as the active instrumentation hook; and host checks assumed `process.env.VERCEL` exclusively.
+- **Why Checks Allowed It:** Prior verification ran locally/on Vercel with `ADMIN_SESSION_SECRET` present in the build shell and did not test building with runtime secrets unset or running under `process.env.NETLIFY`.
+- **Fix & Regression Test:** Removed the build-time throw from `next.config.mjs`; added root `instrumentation.js` (re-exported by `src/instrumentation.js`) enforcing `ADMIN_SESSION_SECRET` on Node.js runtime startup while skipping `phase-production-build`; updated `app/api/admin/upload/route.js` to treat `VERCEL || NETLIFY` as serverless; added `URL` and `DEPLOY_PRIME_URL` fallbacks in `app/actions/paystack.js`; added Netlify `CONTEXT`/`NETLIFY` env detection in `app/api/admin/health/route.js`; gated `<SpeedInsights />` and `<Analytics />` in `app/layout.jsx` to `Boolean(process.env.VERCEL)`. Added regression suite `scripts/test-netlify-compat.mjs`.
+- **Verification:** `env -u ADMIN_SESSION_SECRET npm run build` (0 errors, 13/13 routes), `node scripts/test-netlify-compat.mjs` (7/7 passed), `node scripts/test-discounts.mjs` (9/9 passed), and `env -u ADMIN_SESSION_SECRET npx next start` confirmed fatal startup failure from `.next/server/chunks/instrumentation_*.js`. `npm run lint` failed due to pre-existing Next.js 16 `next lint` removal (`N-001`).
+
 ## 2026-12-03 — Scheduled Discounts (Per-Product & All-Products)
 
 - **PRD & Plan:** Added [prd-scheduled-discounts.md](./docs/ai/prd/prd-scheduled-discounts.md) and [scheduled-discounts.md](./docs/ai/plans/active/scheduled-discounts.md).

@@ -6,7 +6,7 @@
 
 - Owner: **Master** (address as Master across all sessions)
 - State: Production database and catalog synchronization operational. Upstash Redis (`klasik:products_v2` hash) and Vercel Blob storage connected.
-- Active Focus: Scheduled Discounts implemented and verified (`npm run build`, `node scripts/test-discounts.mjs`). Ready for Master review and commit.
+- Active Focus: Netlify dual-host build and runtime compatibility implemented and verified (`env -u ADMIN_SESSION_SECRET npm run build`, `node scripts/test-netlify-compat.mjs`, `node scripts/test-discounts.mjs`, `next start` runtime guard check). Ready for Master review and commit.
 
 ## Fixed Decisions
 
@@ -41,7 +41,8 @@
 ## Environment
 
 - Node.js, Next.js 16 (Turbopack), Tailwind CSS.
-- Production hosting: Vercel (`kllasik-wardrobe.vercel.app`).
+- Production hosting: Dual-host on Vercel (`kllasik-wardrobe.vercel.app`) and Netlify (`@netlify/plugin-nextjs`, zero-config) sharing the same Upstash Redis catalog and Vercel Blob public store.
+- Admin secret enforcement: Runtime-only via root `instrumentation.js` (skipped during `phase-production-build`) and `src/lib/auth.js`; `next.config.mjs` does not require `ADMIN_SESSION_SECRET` at build time.
 
 ## Gotchas
 

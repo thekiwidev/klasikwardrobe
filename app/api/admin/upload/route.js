@@ -65,6 +65,7 @@ async function processSingleFile(file, blobToken) {
     .substring(0, 50) || 'photo';
 
   const safePathname = `products/${Date.now()}-${sanitizedBase}${safeExt}`;
+  const isServerless = Boolean(process.env.VERCEL || process.env.NETLIFY);
 
   // 1. Primary: Vercel Blob storage (if configured and connected)
   if (blobToken) {
@@ -85,19 +86,19 @@ async function processSingleFile(file, blobToken) {
       }
     } catch (blobErr) {
       console.error('[Upload API] Vercel Blob put error:', blobErr.message);
-      if (process.env.VERCEL) {
+      if (isServerless) {
         if (blobErr.message?.includes('private access') || blobErr.message?.includes('private store')) {
           throw new Error('Vercel Blob store is set to Private. Please connect the Public Blob store (kllasik-wardrobe-public) in Vercel settings.');
         }
         throw new Error(`Cloud storage upload failed: ${blobErr.message}`);
       }
     }
-  } else if (process.env.VERCEL) {
+  } else if (isServerless) {
     throw new Error('Cloud storage configuration missing: BLOB_READ_WRITE_TOKEN is not set.');
   }
 
   // 2. Local filesystem storage (local development only)
-  if (!process.env.VERCEL) {
+  if (!isServerless) {
     try {
       const uploadDir = path.join(process.cwd(), 'public', 'images');
       if (!fs.existsSync(uploadDir)) {

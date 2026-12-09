@@ -39,8 +39,13 @@ export async function checkoutAction(cart, customerForm) {
       }))
     };
 
-    // 4. Construct callback URL dynamically
-    let url = process.env.NEXT_PUBLIC_SITE_URL ?? process.env.NEXT_PUBLIC_VERCEL_URL ?? 'http://localhost:3000';
+    // 4. Construct callback URL dynamically (supports Vercel and Netlify)
+    let url =
+      process.env.NEXT_PUBLIC_SITE_URL?.trim() ||
+      process.env.NEXT_PUBLIC_VERCEL_URL?.trim() ||
+      process.env.URL?.trim() ||
+      process.env.DEPLOY_PRIME_URL?.trim() ||
+      'http://localhost:3000';
     url = url.includes('http') ? url : `https://${url}`;
     url = url.replace(/\/+$/, '');
     const callback_url = `${url}/api/paystack/verify`;
