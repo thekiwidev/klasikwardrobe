@@ -1,9 +1,7 @@
 import { Suspense } from 'react';
 import '../src/index.css';
 import { ToastProvider } from './ToastProvider';
-import { SpeedInsights } from '@vercel/speed-insights/next';
 import { Footer } from '../src/components/Footer';
-import { Analytics } from '@vercel/analytics/react';
 import { VisitorTracker } from '../src/components/VisitorTracker';
 import { BrowserExtensionErrorFilter } from '../src/components/BrowserExtensionErrorFilter';
 
@@ -13,8 +11,6 @@ export const metadata = {
 };
 
 export default function RootLayout({ children }) {
-  const isVercel = Boolean(process.env.VERCEL);
-
   return (
     <html lang="en" className="light" data-scroll-behavior="smooth">
       <head>
@@ -35,8 +31,6 @@ export default function RootLayout({ children }) {
           {children}
           <Footer />
         </div>
-        {isVercel && <SpeedInsights />}
-        {isVercel && <Analytics />}
       </body>
     </html>
   );

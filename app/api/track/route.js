@@ -91,10 +91,22 @@ export async function POST(req) {
       return NextResponse.json({ ok: true, ignored: 'internal_or_static' }, { status: 200 });
     }
 
-    // 7. Optional country detection from edge headers
+    // 7. Optional country detection from host/CDN edge headers
+    let netlifyCountry = null;
+    const nfGeo = req.headers.get('x-nf-geo');
+    if (nfGeo) {
+      try {
+        const parsedGeo = JSON.parse(Buffer.from(nfGeo, 'base64').toString('utf8'));
+        netlifyCountry = parsedGeo?.country?.code || null;
+      } catch {}
+    }
+
     const country =
       req.headers.get('x-vercel-ip-country') ||
       req.headers.get('cf-ipcountry') ||
+      netlifyCountry ||
+      req.headers.get('cloudfront-viewer-country') ||
+      req.headers.get('x-country-code') ||
       'Unknown';
 
     // 8. Record visitor hit with device classification

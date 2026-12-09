@@ -7,6 +7,9 @@ import { revalidatePath } from 'next/cache';
 export async function confirmPayment(orderId) {
   try {
     const supabase = createAdminClient();
+    if (!supabase) {
+      throw new Error('Supabase is not configured. Set NEXT_PUBLIC_SUPABASE_URL and SUPABASE_SERVICE_ROLE_KEY.');
+    }
     
     // 1. Fetch the order
     const { data: order, error: fetchError } = await supabase

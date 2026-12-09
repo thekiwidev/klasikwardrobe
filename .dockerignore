@@ -1,0 +1,15 @@
+.git
+.gitignore
+.next
+.netlify
+.vercel
+node_modules
+.env
+.env.*
+!.env.example
+npm-debug.log*
+next_error*.html
+docs
+scripts
+README.md
+CHANGELOG.md

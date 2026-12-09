@@ -1,13 +1,15 @@
 import { NextResponse } from 'next/server';
 import { createAdminClient } from '../../../../utils/supabase/admin';
 import { sendOwnerOrderNotification, sendCustomerReceipt, DEFAULT_OWNER_EMAIL } from '../../../../lib/email';
+import { resolveSiteOrigin } from '../../../../src/lib/requestOrigin';
 
 export async function GET(request) {
+  const origin = resolveSiteOrigin(request.headers, request.url);
   const { searchParams } = new URL(request.url);
   const reference = searchParams.get('reference');
 
   if (!reference) {
-    return NextResponse.redirect(new URL('/?error=missing_reference', request.url));
+    return NextResponse.redirect(new URL('/?error=missing_reference', origin));
   }
 
   try {
@@ -22,43 +24,42 @@ export async function GET(request) {
 
     if (!verifyRes.ok || !verifyData.status || verifyData.data.status !== 'success') {
       console.error('Paystack verification failed:', verifyData);
-      return NextResponse.redirect(new URL('/?error=payment_failed', request.url));
+      return NextResponse.redirect(new URL('/?error=payment_failed', origin));
     }
 
     const { amount, customer, metadata } = verifyData.data;
-    const amountInNaira = (amount / 100).toLocaleString();
     const customerEmail = customer.email;
     const cart = metadata?.cart || [];
 
-    // 2. Record order in Supabase
+    // 2. Record order in Supabase (optional — skip gracefully if unconfigured)
     const supabase = createAdminClient();
-    
-    // We attempt to insert into 'orders' table. 
-    const { error: insertError } = await supabase
-      .from('orders')
-      .insert([
-        {
-          items: cart,
-          total_amount: amount / 100,
-          payment_status: 'paid',
-          delivery_status: 'Processing',
-          shipping_address: metadata?.shippingAddress || null,
-        }
-      ]);
+    if (supabase) {
+      const { error: insertError } = await supabase
+        .from('orders')
+        .insert([
+          {
+            items: cart,
+            total_amount: amount / 100,
+            payment_status: 'paid',
+            delivery_status: 'Processing',
+            shipping_address: metadata?.shippingAddress || null,
+          }
+        ]);
 
-    if (insertError) {
-      console.error('Failed to insert order:', insertError);
-    }
+      if (insertError) {
+        console.error('Failed to insert order:', insertError);
+      }
 
-    // Decrement stock for each item in the order
-    for (const item of cart) {
-      if (item.id) {
-        const { error: stockError } = await supabase.rpc('decrement_stock', {
-          p_id: item.id,
-          qty: item.quantity
-        });
-        if (stockError) {
-          console.error(`Failed to decrement stock for product ${item.id}:`, stockError);
+      // Decrement stock for each item in the order
+      for (const item of cart) {
+        if (item.id) {
+          const { error: stockError } = await supabase.rpc('decrement_stock', {
+            p_id: item.id,
+            qty: item.quantity
+          });
+          if (stockError) {
+            console.error(`Failed to decrement stock for product ${item.id}:`, stockError);
+          }
         }
       }
     }
@@ -105,10 +106,10 @@ export async function GET(request) {
     }
 
     // 4. Redirect to success
-    return NextResponse.redirect(new URL('/success', request.url));
+    return NextResponse.redirect(new URL('/success', origin));
     
   } catch (error) {
     console.error('Error verifying Paystack payment:', error);
-    return NextResponse.redirect(new URL('/?error=server_error', request.url));
+    return NextResponse.redirect(new URL('/?error=server_error', origin));
   }
 }

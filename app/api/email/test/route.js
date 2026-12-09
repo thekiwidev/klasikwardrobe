@@ -48,7 +48,7 @@ export async function GET(request) {
         'To receive real emails in your Gmail inbox:',
         '1. Get a free API key from Resend (https://resend.com) -> add RESEND_API_KEY to your environment variables.',
         'OR 2. Get a free API key from Brevo (https://brevo.com) -> add BREVO_API_KEY to your environment variables.',
-        'OR 3. Add GMAIL_USER (gabrieltolulope50@gmail.com) and GMAIL_APP_PASSWORD (16-char app password from Google Security) to your environment variables.'
+        'OR 3. Add GMAIL_USER and GMAIL_APP_PASSWORD (16-char app password from Google Security) to your hosting environment variables.'
       ] : 'Email dispatched successfully!'
     });
   } catch (error) {

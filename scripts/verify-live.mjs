@@ -1,6 +1,11 @@
 // scripts/verify-live.mjs
-const BASE_URL = 'https://kllasik-wardrobe.vercel.app';
-const PASSPHRASE = 'Kllasik_79da8dad9665';
+const BASE_URL = (process.env.TEST_BASE_URL || process.env.NEXT_PUBLIC_SITE_URL || 'http://localhost:3000').replace(/\/+$/, '');
+const PASSPHRASE = process.env.ADMIN_PASSPHRASE?.trim();
+
+if (!PASSPHRASE) {
+  console.error('Missing ADMIN_PASSPHRASE environment variable.');
+  process.exit(1);
+}
 
 async function run() {
   console.log('1. Checking live health endpoint...');

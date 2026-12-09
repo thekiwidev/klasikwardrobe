@@ -1,6 +1,7 @@
 import { KlasikLogo } from './KlasikLogo';
 import Link from 'next/link';
 import { Sparkles, MessageCircle, ShieldCheck } from 'lucide-react';
+import { DEFAULT_WHATSAPP_PHONE } from '../utils/whatsapp';
 
 export function Footer() {
   return (
@@ -94,7 +95,7 @@ export function Footer() {
           </p>
 
           <a 
-            href={process.env.NEXT_PUBLIC_WHATSAPP_PHONE ? `https://wa.me/${process.env.NEXT_PUBLIC_WHATSAPP_PHONE}` : "https://wa.me/2347075039738"} 
+            href={`https://wa.me/${DEFAULT_WHATSAPP_PHONE}`} 
             target="_blank" 
             rel="noreferrer" 
             className="inline-flex items-center gap-2 bg-[#7C3AED] hover:bg-[#6D28D9] text-white font-sans text-xs font-semibold px-4 py-2 rounded-full transition-all self-start active:scale-95 shadow-sm"

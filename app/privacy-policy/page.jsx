@@ -1,4 +1,5 @@
 import { Navbar } from '../../src/components/Navbar';
+import { DEFAULT_WHATSAPP_PHONE } from '../../src/utils/whatsapp';
 import Link from 'next/link';
 import { ArrowLeft, ShieldCheck, Lock, Database, Eye, Bell, MessageCircle, Mail } from 'lucide-react';
 
@@ -8,7 +9,7 @@ export const metadata = {
 };
 
 export default function PrivacyPolicyPage() {
-  const whatsappPhone = process.env.NEXT_PUBLIC_WHATSAPP_PHONE || '2347075039738';
+  const whatsappPhone = DEFAULT_WHATSAPP_PHONE;
 
   return (
     <div className="min-h-screen bg-[#F7F7F8] text-[#111111] flex flex-col font-sans">

@@ -14,24 +14,23 @@ last_reviewed: "2026-09-25"
 **No active work.** All tasks complete.
 
 ## Task Summary
-**Objective:** Fix Netlify build failure caused by build-time `ADMIN_SESSION_SECRET` check in `next.config.mjs` and add dual-host Vercel + Netlify runtime compatibility without breaking Vercel.
+**Objective:** Make Klasik Wardrobe universally hostable across any Node.js platform (Netlify, Vercel, Railway, Render, Fly.io, AWS Amplify, Coolify, Docker/VPS) with zero design or functionality changes, and resolve Netlify Secrets Scanning failures.
 **Work completed:**
-- Removed build-time `ADMIN_SESSION_SECRET` throw from `next.config.mjs`.
-- Added root `instrumentation.js` (alongside root `app/`) enforcing `ADMIN_SESSION_SECRET` fatally on Node.js runtime startup while skipping `phase-production-build`; updated `src/instrumentation.js` to re-export it.
-- Updated `app/api/admin/upload/route.js` to treat `Boolean(process.env.VERCEL || process.env.NETLIFY)` as serverless so Netlify uses shared Vercel Blob and never falls back to ephemeral local filesystem writes.
-- Updated `app/actions/paystack.js` callback URL resolution to fall back to `URL` and `DEPLOY_PRIME_URL` after `NEXT_PUBLIC_SITE_URL` and `NEXT_PUBLIC_VERCEL_URL`.
-- Updated `app/api/admin/health/route.js` to detect Netlify `CONTEXT`/`NETLIFY` alongside `VERCEL_ENV`/`VERCEL`.
-- Gated `@vercel/speed-insights` and `@vercel/analytics` in `app/layout.jsx` behind `Boolean(process.env.VERCEL)`.
-- Added `scripts/test-netlify-compat.mjs` regression test suite and synchronized `docs/ai/ENGINEERING.md`, `docs/ai/MEMORY.md`, and `CHANGELOG.md`.
+- Removed committed `GEMINI_API_KEY` (`app/api/admin/analyze-product/route.js`), committed `ADMIN_PASSPHRASE` (`scripts/verify-live.mjs`), hardcoded Supabase URL/key fallbacks (`utils/supabase/*.js`, with graceful `null` guards in callers), hardcoded `OWNER_EMAIL` literals (`lib/email.js`, `app/api/email/test/route.js`), and obsolete `gitpush.bat`; centralized public WhatsApp phone in `src/utils/whatsapp.js`.
+- Added universal `src/lib/storage.js` (Supabase Storage primary -> optional Vercel Blob fallback -> local FS only in non-production or `ALLOW_LOCAL_IMAGE_STORAGE=true`) and wired `app/api/admin/upload/route.js`, `app/actions/adminProducts.js`, and `app/api/admin/health/route.js`.
+- Added proxy-safe `src/lib/requestOrigin.js` and wired `app/actions/paystack.js` and `app/api/paystack/verify/route.js`.
+- Removed `@vercel/analytics` and `@vercel/speed-insights` from `package.json`, `package-lock.json`, and `app/layout.jsx`; expanded country header detection in `app/api/track/route.js`; neutralized Vercel-only copy in `src/lib/auth.js` and `src/components/admin/AdminDashboard.jsx`.
+- Added `engines.node >= 20.9.0`, opt-in `NEXT_OUTPUT_STANDALONE=true` and `**.supabase.co` remote pattern in `next.config.mjs`, `Dockerfile`, `.dockerignore`, minimal `netlify.toml` (public `NEXT_PUBLIC_*` omit only), and updated `.env.example`.
+- Expanded `scripts/test-netlify-compat.mjs` and synchronized `docs/ai/MEMORY.md`, `docs/ai/ARCHITECTURE.md`, and `CHANGELOG.md`.
 **Verification:**
-- `env -u ADMIN_SESSION_SECRET npm run build`: compiled in 7.7s, generated 13/13 routes cleanly with zero errors.
 - `node scripts/test-netlify-compat.mjs`: 7/7 passed.
 - `node scripts/test-discounts.mjs`: 9/9 passed.
-- `env -u ADMIN_SESSION_SECRET npx next start -p 3999`: verified runtime instrumentation hook fired and refused server preparation without `ADMIN_SESSION_SECRET`.
+- `npm run build` (standard): 0 errors, 13/13 routes.
+- `NEXT_OUTPUT_STANDALONE=true npm run build`: 0 errors, `.next/standalone/server.js` generated cleanly.
 - `npm run lint`: failed due to pre-existing `next lint` removal in Next.js 16.3.0 (`N-001` in `docs/ai/NOTES.md`).
-**Owner deployment note (Netlify env vars — Functions/Runtime scope):**
-- Required: `ADMIN_SESSION_SECRET`, `ADMIN_PASSPHRASE`, `KV_REST_API_URL`, `KV_REST_API_TOKEN`, `BLOB_READ_WRITE_TOKEN` (or `PUBLIC_BLOB_READ_WRITE_TOKEN`), `PAYSTACK_SECRET_KEY`.
-- Recommended: `OWNER_EMAIL`, email provider key (`RESEND_API_KEY` / `BREVO_API_KEY` / `GMAIL_USER` + `GMAIL_APP_PASSWORD`), `GEMINI_API_KEY`.
+**Owner follow-up:**
+- Rotate previously committed `GEMINI_API_KEY` and `ADMIN_PASSPHRASE` at providers and update hosting env vars.
+- When ready to switch uploads off Vercel Blob completely, create a public Supabase Storage bucket and set `SUPABASE_STORAGE_BUCKET` + `NEXT_PUBLIC_SUPABASE_URL` + `SUPABASE_SERVICE_ROLE_KEY`.
 
 ## Git status
 

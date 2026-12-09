@@ -1,0 +1,5 @@
+# Omit only client-exposed NEXT_PUBLIC_* vars from Netlify's build-output secret scanner.
+# All server secrets (ADMIN_SESSION_SECRET, ADMIN_PASSPHRASE, GEMINI_API_KEY, PAYSTACK_SECRET_KEY,
+# Redis tokens, Supabase service role key, email keys) remain strictly scanned.
+[build.environment]
+  SECRETS_SCAN_OMIT_KEYS = "NEXT_PUBLIC_WHATSAPP_PHONE,NEXT_PUBLIC_SUPABASE_URL,NEXT_PUBLIC_SUPABASE_ANON_KEY,NEXT_PUBLIC_SITE_URL,NEXT_PUBLIC_BANK_NAME,NEXT_PUBLIC_BANK_ACCOUNT_NAME,NEXT_PUBLIC_BANK_ACCOUNT_NUMBER"

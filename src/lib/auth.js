@@ -3,7 +3,7 @@ import crypto from 'crypto';
 export function getAdminSessionSecret() {
   const secret = process.env.ADMIN_SESSION_SECRET;
   if (!secret || !secret.trim()) {
-    throw new Error('ADMIN_SESSION_SECRET environment variable is missing. Set ADMIN_SESSION_SECRET in Vercel and local environment.');
+    throw new Error('ADMIN_SESSION_SECRET environment variable is missing. Set ADMIN_SESSION_SECRET in your hosting environment variables.');
   }
   let clean = secret.trim();
   if ((clean.startsWith('"') && clean.endsWith('"')) || (clean.startsWith("'") && clean.endsWith("'"))) {
@@ -15,7 +15,7 @@ export function getAdminSessionSecret() {
 export function getAdminPassphrase() {
   const passphrase = process.env.ADMIN_PASSPHRASE;
   if (!passphrase || !passphrase.trim()) {
-    throw new Error('ADMIN_PASSPHRASE environment variable is missing. Set ADMIN_PASSPHRASE in Vercel and local environment.');
+    throw new Error('ADMIN_PASSPHRASE environment variable is missing. Set ADMIN_PASSPHRASE in your hosting environment variables.');
   }
   let clean = passphrase.trim();
   if ((clean.startsWith('"') && clean.endsWith('"')) || (clean.startsWith("'") && clean.endsWith("'"))) {

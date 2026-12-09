@@ -46,18 +46,20 @@ export async function submitManualOrder(cart, customerForm, _clientTotalAmount) 
       customer_email: customerForm.email
     };
 
-    console.log('3. Inserting into Supabase...');
+    console.log('3. Recording order...');
     let orderId = `KLASIK-${Date.now().toString().slice(-6)}`;
-    const { data, error: dbError } = await supabase
-      .from('orders')
-      .insert([orderPayload])
-      .select();
+    if (supabase) {
+      const { data, error: dbError } = await supabase
+        .from('orders')
+        .insert([orderPayload])
+        .select();
 
-    if (dbError) {
-      console.warn('Supabase order recording notice (RLS / Policy):', dbError.message);
-    } else if (data && data.length > 0) {
-      orderId = data[0].id;
-      console.log('Supabase Insert Successful! Order ID:', orderId);
+      if (dbError) {
+        console.warn('Supabase order recording notice (RLS / Policy):', dbError.message);
+      } else if (data && data.length > 0) {
+        orderId = data[0].id;
+        console.log('Supabase Insert Successful! Order ID:', orderId);
+      }
     }
 
     console.log('3.5. Decrementing Stock...');
@@ -68,16 +70,18 @@ export async function submitManualOrder(cart, customerForm, _clientTotalAmount) 
         } catch (stockErr) {
           console.warn(`Stock decrement notice for ${item.id}:`, stockErr.message);
         }
-        try {
-          const { error: stockError } = await supabase.rpc('decrement_stock', {
-            p_id: item.id,
-            qty: item.quantity || 1
-          });
-          if (stockError) {
-            console.warn(`Failed to decrement stock for product ${item.id}:`, stockError.message);
+        if (supabase) {
+          try {
+            const { error: stockError } = await supabase.rpc('decrement_stock', {
+              p_id: item.id,
+              qty: item.quantity || 1
+            });
+            if (stockError) {
+              console.warn(`Failed to decrement stock for product ${item.id}:`, stockError.message);
+            }
+          } catch (rpcErr) {
+            console.warn(`RPC decrement_stock error for product ${item.id}:`, rpcErr.message);
           }
-        } catch (rpcErr) {
-          console.warn(`RPC decrement_stock error for product ${item.id}:`, rpcErr.message);
         }
       }
     }

@@ -7,6 +7,9 @@ import { createClient } from '../../utils/supabase/server'
 export async function updateDeliveryStatus(orderId, newStatus) {
   try {
     const supabase = await createClient()
+    if (!supabase) {
+      return { error: 'Supabase is not configured' }
+    }
     const { data: { user }, error: authError } = await supabase.auth.getUser()
     
     if (authError || !user || user.email !== process.env.OWNER_EMAIL) {
@@ -14,6 +17,9 @@ export async function updateDeliveryStatus(orderId, newStatus) {
     }
 
     const adminAuth = createAdminClient()
+    if (!adminAuth) {
+      return { error: 'Supabase admin client is not configured' }
+    }
     const { data: orderData, error } = await adminAuth
       .from('orders')
       .update({ delivery_status: newStatus })

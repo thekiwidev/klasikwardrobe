@@ -1,6 +1,8 @@
 'use server';
 
+import { headers } from 'next/headers';
 import { resolveAuthoritativeCheckoutPricing } from '../../src/lib/checkoutPricing.js';
+import { resolveSiteOrigin } from '../../src/lib/requestOrigin.js';
 
 export async function checkoutAction(cart, customerForm) {
   try {
@@ -39,16 +41,10 @@ export async function checkoutAction(cart, customerForm) {
       }))
     };
 
-    // 4. Construct callback URL dynamically (supports Vercel and Netlify)
-    let url =
-      process.env.NEXT_PUBLIC_SITE_URL?.trim() ||
-      process.env.NEXT_PUBLIC_VERCEL_URL?.trim() ||
-      process.env.URL?.trim() ||
-      process.env.DEPLOY_PRIME_URL?.trim() ||
-      'http://localhost:3000';
-    url = url.includes('http') ? url : `https://${url}`;
-    url = url.replace(/\/+$/, '');
-    const callback_url = `${url}/api/paystack/verify`;
+    // 4. Construct callback URL dynamically across any host/reverse proxy
+    const headerStore = await headers().catch(() => null);
+    const origin = resolveSiteOrigin(headerStore);
+    const callback_url = `${origin}/api/paystack/verify`;
 
     // 5. Call Paystack API
     const response = await fetch('https://api.paystack.co/transaction/initialize', {

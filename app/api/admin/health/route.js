@@ -3,6 +3,7 @@ import { cookies } from 'next/headers.js';
 import { verifyAdminSessionToken, verifyAdminPassphrase } from '../../../../src/lib/auth.js';
 import { getRedis, REDIS_HASH_KEY, parseRedisProduct } from '../../../../src/lib/db.js';
 import { getAnalyticsMetrics } from '../../../../src/lib/analytics.js';
+import { getStorageStatus } from '../../../../src/lib/storage.js';
 
 export const dynamic = 'force-dynamic';
 export const revalidate = 0;
@@ -105,17 +106,28 @@ export async function GET(request) {
     }
   }
 
-  const blobEnvPresent = Boolean(
-    process.env.BLOB_READ_WRITE_TOKEN?.trim() ||
-    Object.keys(process.env).some(
-      (k) => (k.endsWith('_READ_WRITE_TOKEN') || k.includes('BLOB_READ_WRITE')) && process.env[k]?.trim()
-    )
-  );
+  const storageStatus = getStorageStatus();
+  const blobEnvPresent = storageStatus.vercelBlobConfigured || storageStatus.supabaseConfigured;
+
+  const platform = process.env.VERCEL
+    ? 'vercel'
+    : process.env.NETLIFY
+      ? 'netlify'
+      : process.env.RAILWAY_ENVIRONMENT
+        ? 'railway'
+        : process.env.RENDER
+          ? 'render'
+          : process.env.FLY_APP_NAME
+            ? 'fly'
+            : process.env.AWS_EXECUTION_ENV
+              ? 'aws'
+              : 'node';
 
   const deployEnv =
     process.env.VERCEL_ENV ||
     process.env.CONTEXT ||
-    (process.env.VERCEL || process.env.NETLIFY ? 'production' : 'development');
+    process.env.RAILWAY_ENVIRONMENT ||
+    (process.env.NODE_ENV === 'production' ? 'production' : 'development');
 
   return NextResponse.json({
     redisConnected,
@@ -125,6 +137,10 @@ export async function GET(request) {
     productsWithLegacyImages: legacyImageProductsCount,
     invalidImageProductsCount: legacyImageProductsCount,
     blobEnvPresent,
+    storageConfigured: storageStatus.configured,
+    storageProvider: storageStatus.provider,
+    platform,
+    deployEnv,
     vercelEnv: deployEnv,
     VERCEL_ENV: deployEnv,
     analytics,

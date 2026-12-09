@@ -1,7 +1,7 @@
 'use server';
 
 import { revalidatePath } from 'next/cache';
-import { put } from '@vercel/blob';
+import { uploadProductImage } from '../../src/lib/storage';
 import { checkAdminSession } from './adminAuth.js';
 import { 
   saveAuthoritativeProduct, 
@@ -200,19 +200,6 @@ export async function resetCatalogAction(confirmationText) {
   }
 }
 
-function getBlobToken() {
-  if (process.env.BLOB_READ_WRITE_TOKEN?.trim()) {
-    return process.env.BLOB_READ_WRITE_TOKEN.trim();
-  }
-  const matchingKey = Object.keys(process.env).find(
-    (key) => (key.endsWith('_READ_WRITE_TOKEN') || key.includes('BLOB_READ_WRITE')) && process.env[key]?.trim()
-  );
-  if (matchingKey) {
-    return process.env[matchingKey].trim();
-  }
-  return null;
-}
-
 function decodeDataUrl(dataUrl) {
   const match = dataUrl.match(/^data:([^;,]+)?(?:;(base64))?,(.*)$/s);
   if (!match) return null;
@@ -232,24 +219,17 @@ function decodeDataUrl(dataUrl) {
   return { buffer, mimeType, ext };
 }
 
-async function uploadDataUrlToBlob(dataUrl, blobToken) {
+async function uploadDataUrlToStorage(dataUrl) {
   const decoded = decodeDataUrl(dataUrl);
   if (!decoded) {
     throw new Error('Invalid data: URL format cannot be decoded.');
   }
 
-  const safePathname = `products/repaired-${Date.now()}-${Math.random().toString(36).slice(2, 8)}${decoded.ext}`;
-  const putOptions = {
-    access: 'public',
-    addRandomSuffix: true,
+  const uploaded = await uploadProductImage(decoded.buffer, {
+    fileName: `repaired${decoded.ext}`,
     contentType: decoded.mimeType,
-  };
-  if (blobToken) {
-    putOptions.token = blobToken;
-  }
-
-  const blob = await put(safePathname, decoded.buffer, putOptions);
-  return blob.url;
+  });
+  return uploaded.url;
 }
 
 export async function repairImagesAction() {
@@ -268,7 +248,6 @@ export async function repairImagesAction() {
     ]);
 
     const removedSet = new Set(Array.isArray(removedIds) ? removedIds : []);
-    const blobToken = getBlobToken();
 
     let productsScanned = 0;
     let imagesConverted = 0;
@@ -283,7 +262,7 @@ export async function repairImagesAction() {
       if (dataUrlMap.has(dataUrl)) {
         return dataUrlMap.get(dataUrl);
       }
-      const uploadedUrl = await uploadDataUrlToBlob(dataUrl, blobToken);
+      const uploadedUrl = await uploadDataUrlToStorage(dataUrl);
       dataUrlMap.set(dataUrl, uploadedUrl);
       imagesConverted++;
       return uploadedUrl;

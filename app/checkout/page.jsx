@@ -7,6 +7,7 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { useCartStore } from '../../src/store/cartStore';
 import { submitManualOrder } from '../actions/checkout';
 import { Navbar } from '../../src/components/Navbar';
+import { DEFAULT_WHATSAPP_PHONE } from '../../src/utils/whatsapp';
 import toast from 'react-hot-toast';
 import { 
   ShieldCheck, 
@@ -54,7 +55,7 @@ export default function CheckoutPage() {
     accountNumber: process.env.NEXT_PUBLIC_BANK_ACCOUNT_NUMBER || '7075039738',
   };
 
-  const whatsappPhone = process.env.NEXT_PUBLIC_WHATSAPP_PHONE || '2347075039738';
+  const whatsappPhone = DEFAULT_WHATSAPP_PHONE;
 
   useEffect(() => {
     setIsMounted(true);

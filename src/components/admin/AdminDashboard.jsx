@@ -2102,9 +2102,9 @@ export function AdminDashboard({
          <div className="mb-6 p-4 rounded-2xl bg-amber-50 border border-amber-200 text-amber-900 text-xs flex items-start gap-3 shadow-sm">
            <AlertCircle className="w-5 h-5 text-amber-600 shrink-0 mt-0.5" />
            <div>
-             <span className="font-bold block">Database Not Connected on Vercel</span>
+             <span className="font-bold block">Database Not Connected</span>
              <p className="mt-0.5 text-amber-800">
-               The store is displaying fallback catalog products. To save additions, edits, and deletions across all devices, configure <code className="bg-amber-100 px-1.5 py-0.5 rounded font-mono">KV_REST_API_URL</code> and <code className="bg-amber-100 px-1.5 py-0.5 rounded font-mono">KV_REST_API_TOKEN</code> in your Vercel Project Settings and redeploy.
+               The store is displaying fallback catalog products. To save additions, edits, and deletions across all devices, configure <code className="bg-amber-100 px-1.5 py-0.5 rounded font-mono">UPSTASH_REDIS_REST_URL</code> and <code className="bg-amber-100 px-1.5 py-0.5 rounded font-mono">UPSTASH_REDIS_REST_TOKEN</code> (or <code className="bg-amber-100 px-1.5 py-0.5 rounded font-mono">KV_REST_API_URL</code> / <code className="bg-amber-100 px-1.5 py-0.5 rounded font-mono">KV_REST_API_TOKEN</code>) in your hosting environment variables and redeploy.
              </p>
            </div>
          </div>

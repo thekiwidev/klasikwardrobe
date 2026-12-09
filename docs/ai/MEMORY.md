@@ -6,7 +6,7 @@
 
 - Owner: **Master** (address as Master across all sessions)
 - State: Production database and catalog synchronization operational. Upstash Redis (`klasik:products_v2` hash) and Vercel Blob storage connected.
-- Active Focus: Netlify dual-host build and runtime compatibility implemented and verified (`env -u ADMIN_SESSION_SECRET npm run build`, `node scripts/test-netlify-compat.mjs`, `node scripts/test-discounts.mjs`, `next start` runtime guard check). Ready for Master review and commit.
+- Active Focus: Universal platform-agnostic hosting refactor and credential cleanup implemented and verified (`node scripts/test-netlify-compat.mjs`, `node scripts/test-discounts.mjs`, standard `npm run build`, and `NEXT_OUTPUT_STANDALONE=true npm run build`). Ready for Master review and commit.
 
 ## Fixed Decisions
 
@@ -21,8 +21,9 @@
 - Framework: Next.js 16 with Turbopack, Tailwind CSS, Framer Motion, Zustand cart store, Lucide icons.
 - Database: Upstash Redis (`KV_REST_API_URL`, `KV_REST_API_TOKEN`) with atomic stock management, verified write read-back, and storewide discount key (`klasik:store_discount_v1`).
 - Pricing & Discounts: `src/lib/discounts.js` (`Africa/Lagos` +01:00 schedules, product override precedence) and `src/lib/checkoutPricing.js` (server-authoritative checkout calculation).
-- Media Storage: Vercel Blob Public Store (`kllasik-wardrobe-public`, `PUBLIC_BLOB_READ_WRITE_TOKEN` / `BLOB_READ_WRITE_TOKEN`).
-- AI Intelligence: `/api/admin/analyze-product` endpoint supporting Google Gemini vision API and smart luxury streetwear heuristics for automatic category classification, spec generation, and color detection.
+- Media Storage: Platform-agnostic `src/lib/storage.js` supporting Supabase Storage primary (`SUPABASE_STORAGE_BUCKET` + `NEXT_PUBLIC_SUPABASE_URL` + `SUPABASE_SERVICE_ROLE_KEY`), optional Vercel Blob fallback (`PUBLIC_BLOB_READ_WRITE_TOKEN` / `BLOB_READ_WRITE_TOKEN`), and local filesystem only in development or with `ALLOW_LOCAL_IMAGE_STORAGE=true`.
+- Origin Resolution: Proxy-safe `src/lib/requestOrigin.js` (`NEXT_PUBLIC_SITE_URL` / `SITE_URL` -> `x-forwarded-proto` + `x-forwarded-host` / `host` -> platform URL envs -> `http://localhost:3000`) used by Paystack checkout and verification routes.
+- AI Intelligence: `/api/admin/analyze-product` endpoint supporting Google Gemini vision API (`GEMINI_API_KEY` / `GOOGLE_API_KEY`, zero hardcoded fallback) and smart luxury streetwear heuristics for automatic category classification, spec generation, and color detection.
 
 ## Features
 
@@ -40,8 +41,8 @@
 
 ## Environment
 
-- Node.js, Next.js 16 (Turbopack), Tailwind CSS.
-- Production hosting: Dual-host on Vercel (`kllasik-wardrobe.vercel.app`) and Netlify (`@netlify/plugin-nextjs`, zero-config) sharing the same Upstash Redis catalog and Vercel Blob public store.
+- Node.js (`>=20.9.0`), Next.js 16 (Turbopack), Tailwind CSS.
+- Production hosting: Universal Node.js hosting — deployable on Netlify (`netlify.toml` public-var secret-scan omit), Vercel, Railway, Render, Fly.io, AWS Amplify, Coolify, and Docker/VPS (`Dockerfile` + opt-in `NEXT_OUTPUT_STANDALONE=true`). Zero `@vercel/analytics` or `@vercel/speed-insights` dependencies; built-in Redis `VisitorTracker` handles analytics across all hosts.
 - Admin secret enforcement: Runtime-only via root `instrumentation.js` (skipped during `phase-production-build`) and `src/lib/auth.js`; `next.config.mjs` does not require `ADMIN_SESSION_SECRET` at build time.
 
 ## Gotchas
